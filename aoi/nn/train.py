@@ -42,10 +42,12 @@ def main(argv=None):
     data = write_data_yaml(a.data, project / f"{a.name}_data.yaml", a.val, a.classes)
     kw = dict(data=str(data), imgsz=a.imgsz, epochs=a.epochs, batch=a.batch, project=str(project),
               name=a.name, exist_ok=True, workers=a.workers, hsv_h=0.0, hsv_s=0.0, degrees=10.0,
-              flipud=0.5, fliplr=0.5, mosaic=1.0, close_mosaic=10, patience=a.patience, plots=True)
+              flipud=0.5, fliplr=0.5, mosaic=1.0, close_mosaic=10, patience=a.patience, plots=True,
+              verbose=False)
     if a.time:
         kw["time"] = a.time
     YOLO(a.model).train(**kw)
+    print("TRAIN_DONE", flush=True)
 
 
 if __name__ == "__main__":
