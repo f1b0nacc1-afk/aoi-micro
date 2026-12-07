@@ -34,7 +34,7 @@ Source: `bench/RESULTS.md` (v6, 2026-10-07) — 4 designs, 89 labeled defects, ~
 
 Weak spots on the same bench (from README / RESULTS): chip chips on bright leads, same-package IC swap (needs OCR), SOT-23 class confusion, excess solder often labeled MISMATCH/MISSING though detected; false positions ~1% vs a line goal of &lt;0.2%.
 
-Optional NN experiment (`aoi/nn/`, `nn_results/det_v0/`): synth mAP50 0.93; public photos mAP50 0.38 — second opinion / research only.
+Optional NN experiment (`aoi/nn/`, `nn_results/det_v0/`): synth mAP50 0.93; public photos mAP50 0.38 — second opinion / research only. `aoi detect` draws hairline boxes; class names show on hover in the HTML view, not over the part.
 
 ## Quick start (no hardware)
 

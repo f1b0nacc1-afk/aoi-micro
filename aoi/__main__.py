@@ -166,13 +166,14 @@ def cmd_run(a):
 
 
 def cmd_detect(a):
-    """Detector only, no CAD: file(s) or a fresh camera frame -> boxes overlay + JSON."""
+    """Detector only, no CAD: file(s) or a fresh camera frame -> HTML view + JSON."""
     import json as _json
 
     from .camera import Undistorter, list_images, read_gray
     from .nn.classes import NAMES
     from .nn.detect import detect_tiled
     from .nn.fuse import to_train_scale
+    from .nn.overlay import write_view
     cfg = load_config(a.config)
     model = _load_nn(a.nn)
     und = Undistorter(resolve(cfg, cfg["optics"]["undistort_npz"]))
@@ -185,21 +186,14 @@ def cmd_detect(a):
         det = detect_tiled(model, img, conf=a.conf)
         dt = time.time() - t0
         det[:, :4] /= k
-        vis = cv2.cvtColor(raw, cv2.COLOR_GRAY2BGR)
-        for x0, y0, x1, y1, c, cl in det:
-            col = (0, 0, 255) if NAMES[int(cl)] == "footprint" else (0, 200, 0)
-            cv2.rectangle(vis, (int(x0), int(y0)), (int(x1), int(y1)), col, 2)
-            cv2.putText(vis, f"{NAMES[int(cl)]} {c:.2f}", (int(x0), int(y0) - 4), cv2.FONT_HERSHEY_SIMPLEX,
-                        0.8, col, 2)
-        out.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(out / f"{f.stem}_det.jpg"), vis, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        page = write_view(out, f.stem, raw, det)
         (out / f"{f.stem}_det.json").write_text(_json.dumps(
             [{"cls": NAMES[int(cl)], "conf": round(float(c), 3), "box_px": [round(float(v), 1) for v in (x0, y0, x1, y1)]}
              for x0, y0, x1, y1, c, cl in det], indent=1), encoding="utf-8")
         counts = {}
         for cl in det[:, 5]:
             counts[NAMES[int(cl)]] = counts.get(NAMES[int(cl)], 0) + 1
-        print(f"{f.name}: {len(det)} деталей за {dt:.1f} с {counts} -> {out / (f.stem + '_det.jpg')}")
+        print(f"{f.name}: {len(det)} деталей за {dt:.1f} с {counts} -> {page}")
 
 
 def main(argv=None):
